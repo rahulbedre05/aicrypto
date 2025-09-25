@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdgeCipher - AI Trading Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --background: #0F1B35;
+            --primary: #2C6BED;
+            --secondary: #00C6A9;
+            --accent: #E74C3C;
+            --text: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --card-bg: linear-gradient(135deg, #1A2C4E, #22345C);
+            --sidebar-bg: #0A1429;
+            --header-bg: #131F3A;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+        }
+        
+        .logo i {
+            color: var(--secondary);
+            font-size: 24px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .nav-item.active {
+            background-color: var(--primary);
+        }
+        
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header Styles */
+        .header {
+            background-color: var(--header-bg);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .coaching-mode-selector {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .mode-pill {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .mode-pill.active {
+            background-color: var(--primary);
+        }
+        
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .notification-badge {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background-color: var(--accent);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        /* Dashboard Content */
+        .dashboard-content {
+            flex: 1;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            overflow-y: auto;
+        }
+        
+        .dashboard-row {
+            display: flex;
+            gap: 24px;
+            height: 65%;
+        }
+        
+        .dashboard-row-2 {
+            display: flex;
+            gap: 24px;
+            height: 35%;
+        }
+        
+        /* Panel Styles */
+        .panel {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .panel-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Trades Panel */
+        .trades-panel {
+            flex: 7;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .trades-list {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .trade-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .trade-item:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        
+        .trade-symbol {
+            width: 100px;
+            font-weight: 500;
+        }
+        
+        .trade-direction {
+            width: 80px;
+        }
+        
+        .trade-direction.long {
+            color: var(--secondary);
+        }
+        
+        .trade-direction.short {
+            color: var(--accent);
+        }
+        
+        .trade-price {
+            width: 100px;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        .trade-pnl {
+            width: 100px;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        .trade-pnl.positive {
+            color: var(--secondary);
+        }
+        
+        .trade-pnl.negative {
+            color: var(--accent);
+        }
+        
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 0 12px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary);
+            border-radius: 3px;
+        }
+        
+        /* Coaching Chat Panel */
+        .coaching-panel {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .ai-avatar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .avatar::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: var(--secondary);
+            border-radius: 50%;
+            bottom: 2px;
+            right: 2px;
+            border: 2px solid var(--card-bg);
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .message {
+            padding: 12px 16px;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.05);
+            line-height: 1.5;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            background-color: var(--primary);
+        }
+        
+        /* Indicators Panel */
+        .indicators-panel {
+            display: flex;
+            gap: 16px;
+            height: 100%;
+        }
+        
+        .indicator {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .indicator:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        
+        .indicator-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        
+        .indicator-value {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+        
+        .pulse-wave {
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pulse-wave::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                left: -100%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+        
+        .sentiment-bullish {
+            color: var(--secondary);
+        }
+        
+        .sentiment-bearish {
+            color: var(--accent);
+        }
+        
+        .volatility-low {
+            color: var(--secondary);
+        }
+        
+        .volatility-medium {
+            color: #F39C12;
+        }
+        
+        .volatility-high {
+            color: var(--accent);
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            flex: 1;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .chart-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: var(--text-secondary);
+        }
+        
+        .chart-annotation {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            z-index: 10;
+            cursor: pointer;
+        }
+        
+        .annotation-entry {
+            top: 30%;
+            left: 40%;
+            background-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(0, 198, 169, 0.3);
+        }
+        
+        .annotation-resistance {
+            top: 20%;
+            left: 70%;
+            background-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.3);
+        }
+        
+        .annotation-support {
+            top: 60%;
+            left: 30%;
+            background-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(44, 107, 237, 0.3);
+        }
+        
+        /* Alert Styles */
+        .alert-card {
+            background-color: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        
+        .alert-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+        
+        .alert-content {
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        
+        .alert-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        /* Pre-Trade Analysis Styles */
+        .analysis-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .analysis-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .analysis-card:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .confidence-meter {
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            border-radius: 4px;
+        }
+        
+        /* Market Scanning Styles */
+        .scanning-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .opportunity-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 16px;
+            border-left: 4px solid var(--secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .opportunity-card:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        
+        .opportunity-card.high {
+            border-left-color: var(--secondary);
+        }
+        
+        .opportunity-card.medium {
+            border-left-color: #F39C12;
+        }
+        
+        .opportunity-card.low {
+            border-left-color: var(--accent);
+        }
+        
+        /* Post-Trade Review Styles */
+        .review-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .review-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .review-card:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        
+        .grade-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .grade-a {
+            background-color: rgba(0, 198, 169, 0.2);
+            color: var(--secondary);
+        }
+        
+        .grade-b {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: #F39C12;
+        }
+        
+        .grade-c {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--accent);
+        }
+        
+        /* Animation for mode switching */
+        .mode-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+            width: 100%;
+            flex-direction: column;
+            gap: 24px;
+        }
+        
+        .mode-content.active {
+            display: flex;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Full panel for alternative modes */
+        .full-panel {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .metric-cards {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .metric-card {
+            flex: 1;
+            padding: 16px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .metric-card:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .metric-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .metric-value {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 24px;
+        }
+        
+        /* Notification panel */
+        .notification-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .notification-panel.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .dashboard-row, .dashboard-row-2 {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .sidebar {
+                width: 80px;
+            }
+            
+            .sidebar .logo span,
+            .sidebar .nav-item span {
+                display: none;
+            }
+            
+            .sidebar .logo {
+                justify-content: center;
+            }
+            
+            .sidebar .nav-item {
+                justify-content: center;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-brain"></i>
+            <span>EdgeCipher</span>
+        </div>
+        
+        <div class="nav-menu">
+            <div class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Trading Charts</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-chess-board"></i>
+                <span>Trade Planning</span>
+            </div>
+            <div class="nav-item active">
+                <i class="fas fa-robot"></i>
+                <span>AI Coaching</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Performance Analytics</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-users"></i>
+                <span>Community</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div class="coaching-mode-selector">
+                <div class="mode-pill active" data-mode="live">
+                    <i class="fas fa-bullseye"></i>
+                    <span>Live Trade Coaching</span>
+                </div>
+                <div class="mode-pill" data-mode="pre">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Pre-Trade Analysis</span>
+                </div>
+                <div class="mode-pill" data-mode="scan">
+                    <i class="fas fa-radar"></i>
+                    <span>Market Scanning</span>
+                </div>
+                <div class="mode-pill" data-mode="review">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Post-Trade Review</span>
+                </div>
+            </div>
+            
+            <div class="user-controls">
+                <div class="notification-badge" id="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+                <div class="user-avatar">
+                    <i class="fas fa-user-circle" style="font-size: 28px;"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Live Trade Coaching Mode -->
+            <div class="mode-content active" id="live-mode">
+                <div class="dashboard-row">
+                    <!-- Trades Panel -->
+                    <div class="panel trades-panel">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <i class="fas fa-wallet"></i>
+                                <span>Active Trades</span>
+                            </div>
+                            <div class="panel-actions">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="trades-list">
+                            <div class="trade-item" data-symbol="ETH/USDT">
+                                <div class="trade-symbol">ETH/USDT</div>
+                                <div class="trade-direction long">LONG</div>
+                                <div class="trade-price">₹1,80,000</div>
+                                <div class="trade-pnl positive">+₹12,400</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 65%;"></div>
+                                </div>
+                                <div class="trade-target">₹1,90,000</div>
+                            </div>
+                            
+                            <div class="trade-item" data-symbol="BTC/USDT">
+                                <div class="trade-symbol">BTC/USDT</div>
+                                <div class="trade-direction long">LONG</div>
+                                <div class="trade-price">₹42,50,000</div>
+                                <div class="trade-pnl positive">+₹85,000</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 40%;"></div>
+                                </div>
+                                <div class="trade-target">₹45,00,000</div>
+                            </div>
+                            
+                            <div class="trade-item" data-symbol="XRP/USDT">
+                                <div class="trade-symbol">XRP/USDT</div>
+                                <div class="trade-direction short">SHORT</div>
+                                <div class="trade-price">₹45.20</div>
+                                <div class="trade-pnl negative">-₹1,200</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 20%;"></div>
+                                </div>
+                                <div class="trade-target">₹42.50</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Alert Card -->
+                        <div class="alert-card">
+                            <div class="alert-header">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>MARKET ALERT</span>
+                            </div>
+                            <div class="alert-content">
+                                ETH is approaching strong resistance at ₹1,85,000. Historical data shows 70% pullback probability at this level. Volume is declining - momentum may be weakening.
+                            </div>
+                            <div class="alert-actions">
+                                <button class="action-btn" id="take-profit-btn">
+                                    <i class="fas fa-take-profit"></i>
+                                    Take Profit
+                                </button>
+                                <button class="action-btn" id="trailing-stop-btn">
+                                    <i class="fas fa-trailing-stop"></i>
+                                    Set Trailing Stop
+                                </button>
+                                <button class="action-btn" id="explain-analysis-btn">
+                                    <i class="fas fa-info-circle"></i>
+                                    Explain
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Coaching Chat Panel -->
+                    <div class="panel coaching-panel">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <span>AI Coaching</span>
+                            </div>
+                            <div class="panel-actions">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="ai-avatar">
+                            <div class="avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div>
+                                <div>AI Trading Coach</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">Online - Analyzing your trades</div>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="message">
+                                I'm noticing ETH is approaching the ₹1,85,000 resistance level. Historical data shows a 70% probability of pullback at this level.
+                            </div>
+                            
+                            <div class="message">
+                                Volume has declined by 40% in the last hour, which suggests weakening momentum. The RSI is also showing divergence on the 15-minute chart.
+                            </div>
+                            
+                            <div class="message">
+                                There's a significant sell wall at ₹1,85,200 that could prevent further upward movement. Funding rates are also starting to turn negative.
+                            </div>
+                            
+                            <div class="message">
+                                Based on this analysis, I recommend considering taking partial profits here and moving your stop-loss to breakeven for the remainder of your position.
+                            </div>
+                        </div>
+                        
+                        <div class="quick-actions">
+                            <button class="action-btn" id="set-take-profit-btn">
+                                <i class="fas fa-take-profit"></i>
+                                Set Take Profit
+                            </button>
+                            <button class="action-btn" id="adjust-stop-loss-btn">
+                                <i class="fas fa-trailing-stop"></i>
+                                Adjust Stop Loss
+                            </button>
+                            <button class="action-btn" id="show-analysis-btn">
+                                <i class="fas fa-chart-line"></i>
+                                Show Analysis
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-row-2">
+                    <!-- Chart Panel -->
+                    <div class="panel" style="flex: 7;">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <i class="fas fa-chart-line"></i>
+                                <span>ETH/USDT Chart Analysis</span>
+                            </div>
+                            <div class="panel-actions">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container" id="trading-chart">
+                            <div class="chart-annotation annotation-entry" data-type="entry" data-price="180000"></div>
+                            <div class="chart-annotation annotation-resistance" data-type="resistance" data-price="185000"></div>
+                            <div class="chart-annotation annotation-support" data-type="support" data-price="177000"></div>
+                            
+                            <div class="chart-placeholder">
+                                <i class="fas fa-chart-line" style="font-size: 32px; margin-bottom: 12px;"></i>
+                                <p>Live TradingView Chart Integration</p>
+                                <p style="font-size: 14px; margin-top: 8px;">AI annotations showing entry, support and resistance levels</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Indicators Panel -->
+                    <div class="panel" style="flex: 3;">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <i class="fas fa-chart-pie"></i>
+                                <span>Performance Indicators</span>
+                            </div>
+                            <div class="panel-actions">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="indicators-panel">
+                            <div class="indicator" data-indicator="focus">
+                                <div class="indicator-title">Focus Level</div>
+                                <div class="indicator-value">High</div>
+                                <div class="pulse-wave"></div>
+                            </div>
+                            
+                            <div class="indicator" data-indicator="sentiment">
+                                <div class="indicator-title">Market Sentiment</div>
+                                <div class="indicator-value sentiment-bullish">Bullish</div>
+                                <i class="fas fa-arrow-up" style="color: var(--secondary); font-size: 24px;"></i>
+                            </div>
+                            
+                            <div class="indicator" data-indicator="volatility">
+                                <div class="indicator-title">Volatility</div>
+                                <div class="indicator-value volatility-high">High</div>
+                                <i class="fas fa-chart-line" style="color: var(--accent); font-size: 24px;"></i>
+                            </div>
+                            
+                            <div class="indicator" data-indicator="coaching">
+                                <div class="indicator-title">Coaching Score</div>
+                                <div class="indicator-value">86%</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">Success Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pre-Trade Analysis Mode -->
+            <div class="mode-content" id="pre-mode">
+                <div class="panel full-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Pre-Trade Analysis: ETH/USDT Long Setup</span>
+                        </div>
+                        <div class="panel-actions">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-container">
+                        <div class="analysis-card" data-analysis="confidence">
+                            <div class="analysis-header">
+                                <div class="panel-title">Strategy Confidence Score</div>
+                                <div class="indicator-value">76/100</div>
+                            </div>
+                            <div class="confidence-meter">
+                                <div class="confidence-fill" style="width: 76%;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-cards">
+                            <div class="metric-card" data-metric="win-probability">
+                                <div class="metric-header">
+                                    <div class="metric-title">Win Probability</div>
+                                    <div class="metric-value">68%</div>
+                                </div>
+                                <div class="confidence-meter">
+                                    <div class="confidence-fill" style="width: 68%; background: linear-gradient(90deg, var(--accent), var(--secondary));"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card" data-metric="risk-reward">
+                                <div class="metric-header">
+                                    <div class="metric-title">Risk/Reward Ratio</div>
+                                    <div class="metric-value">1:2.4</div>
+                                </div>
+                                <div class="confidence-meter">
+                                    <div class="confidence-fill" style="width: 80%; background: linear-gradient(90deg, var(--accent), var(--secondary));"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card" data-metric="position-size">
+                                <div class="metric-header">
+                                    <div class="metric-title">Optimal Position Size</div>
+                                    <div class="metric-value">2.8 ETH</div>
+                                </div>
+                                <div class="confidence-meter">
+                                    <div class="confidence-fill" style="width: 56%; background: linear-gradient(90deg, var(--accent), var(--secondary));"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card" data-metric="market-impact">
+                                <div class="metric-header">
+                                    <div class="metric-title">Market Impact</div>
+                                    <div class="metric-value">High</div>
+                                </div>
+                                <div class="confidence-meter">
+                                    <div class="confidence-fill" style="width: 85%; background: linear-gradient(90deg, var(--accent), var(--secondary));"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="analysis-card" data-analysis="historical">
+                            <div class="panel-title">Historical Performance</div>
+                            <p>Similar setups have shown:</p>
+                            <ul style="margin: 12px 0 12px 20px;">
+                                <li>64% win rate over past 6 months</li>
+                                <li>Average profit of 2.8% per successful trade</li>
+                                <li>Best performance during London trading session</li>
+                                <li>25% better results when combined with volume confirmation</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="quick-actions">
+                            <button class="action-btn" id="connect-broker-btn">
+                                <i class="fas fa-plug"></i>
+                                Connect to Broker
+                            </button>
+                            <button class="action-btn" id="execute-trade-btn">
+                                <i class="fas fa-bolt"></i>
+                                Execute Trade
+                            </button>
+                            <button class="action-btn" id="save-strategy-btn">
+                                <i class="fas fa-save"></i>
+                                Save Strategy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Market Scanning Mode -->
+            <div class="mode-content" id="scan-mode">
+                <div class="panel full-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fas fa-radar"></i>
+                            <span>Market Scanning - Top Opportunities</span>
+                        </div>
+                        <div class="panel-actions">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="scanning-container">
+                        <div class="opportunity-card high" data-opportunity="btc-bullflag">
+                            <div class="analysis-header">
+                                <div class="panel-title">BTC/USDT - Bull Flag Breakout</div>
+                                <div class="indicator-value sentiment-bullish">82% Confidence</div>
+                            </div>
+                            <p>4H timeframe showing bullish continuation pattern. Volume confirmation strong with 3x average volume on breakout.</p>
+                            <div class="metric-cards" style="margin-top: 12px;">
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Timeframe</div>
+                                        <div class="metric-value">4H</div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Target</div>
+                                        <div class="metric-value">+3.2%</div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Stop Loss</div>
+                                        <div class="metric-value">-1.5%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="opportunity-card medium" data-opportunity="eth-oversold">
+                            <div class="analysis-header">
+                                <div class="panel-title">ETH/USDT - Oversold Bounce</div>
+                                <div class="indicator-value" style="color: #F39C12;">65% Confidence</div>
+                            </div>
+                            <p>RSI reached 28 on 1H chart, indicating oversold conditions. Historical bounce probability of 72% in similar conditions.</p>
+                            <div class="metric-cards" style="margin-top: 12px;">
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Timeframe</div>
+                                        <div class="metric-value">1H</div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Target</div>
+                                        <div class="metric-value">+2.8%</div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Stop Loss</div>
+                                        <div class="metric-value">-1.8%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="opportunity-card low" data-opportunity="xrp-range">
+                            <div class="analysis-header">
+                                <div class="panel-title">XRP/USDT - Range Breakout</div>
+                                <div class="indicator-value sentiment-bearish">45% Confidence</div>
+                            </div>
+                            <p>Testing upper boundary of 2-week range. Low volume suggests false breakout potential. Wait for confirmation.</p>
+                            <div class="metric-cards" style="margin-top: 12px;">
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Timeframe</div>
+                                        <div class="metric-value">1D</div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Target</div>
+                                        <div class="metric-value">+4.5%</div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Stop Loss</div>
+                                        <div class="metric-value">-2.2%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="quick-actions">
+                            <button class="action-btn" id="refresh-scan-btn">
+                                <i class="fas fa-sync"></i>
+                                Refresh Scan
+                            </button>
+                            <button class="action-btn" id="adjust-filters-btn">
+                                <i class="fas fa-filter"></i>
+                                Adjust Filters
+                            </button>
+                            <button class="action-btn" id="set-alerts-btn">
+                                <i class="fas fa-bell"></i>
+                                Set Alerts
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Post-Trade Review Mode -->
+            <div class="mode-content" id="review-mode">
+                <div class="panel full-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fas fa-clipboard-check"></i>
+                            <span>Post-Trade Review: ETH/USDT Long</span>
+                        </div>
+                        <div class="panel-actions">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="review-container">
+                        <div class="review-card" data-review="performance">
+                            <div class="analysis-header">
+                                <div class="panel-title">Trade Performance</div>
+                                <div class="grade-badge grade-b">B+</div>
+                            </div>
+                            <div class="metric-cards">
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Result</div>
+                                        <div class="metric-value" style="color: var(--secondary);">+₹12,400</div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Return</div>
+                                        <div class="metric-value">+2.8%</div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Duration</div>
+                                        <div class="metric-value">3.2 hours</div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Risk/Reward</div>
+                                        <div class="metric-value">1:2.4</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="review-card" data-review="analysis">
+                            <div class="panel-title">Performance Analysis</div>
+                            <div class="metric-cards">
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Entry Timing</div>
+                                        <div class="metric-value" style="color: var(--secondary);">Excellent</div>
+                                    </div>
+                                    <div class="confidence-meter">
+                                        <div class="confidence-fill" style="width: 90%; background: var(--secondary);"></div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Exit Timing</div>
+                                        <div class="metric-value" style="color: #F39C12;">Needs Improvement</div>
+                                    </div>
+                                    <div class="confidence-meter">
+                                        <div class="confidence-fill" style="width: 60%; background: #F39C12;"></div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Risk Management</div>
+                                        <div class="metric-value" style="color: var(--secondary);">Good</div>
+                                    </div>
+                                    <div class="confidence-meter">
+                                        <div class="confidence-fill" style="width: 80%; background: var(--secondary);"></div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-header">
+                                        <div class="metric-title">Behavioral Score</div>
+                                        <div class="metric-value">7/10</div>
+                                    </div>
+                                    <div class="confidence-meter">
+                                        <div class="confidence-fill" style="width: 70%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="review-card" data-review="insights">
+                            <div class="panel-title">Key Insights</div>
+                            <p>You exited this trade 20% earlier than the optimal exit point, leaving approximately ₹8,400 in potential profit on the table. This is a pattern we've noticed in 3 of your last 10 trades.</p>
+                            <p style="margin-top: 12px;">Consider using a trailing stop-loss in similar situations to capture more of the trend while still protecting your profits.</p>
+                        </div>
+                        
+                        <div class="quick-actions">
+                            <button class="action-btn" id="view-analysis-btn">
+                                <i class="fas fa-chart-line"></i>
+                                View Detailed Analysis
+                            </button>
+                            <button class="action-btn" id="save-journal-btn">
+                                <i class="fas fa-save"></i>
+                                Save to Journal
+                            </button>
+                            <button class="action-btn" id="create-plan-btn">
+                                <i class="fas fa-cog"></i>
+                                Create Improvement Plan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notification-panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+            </div>
+            <div class="panel-actions">
+                <i class="fas fa-times" id="close-notifications"></i>
+            </div>
+        </div>
+        <div class="trades-list">
+            <div class="message">
+                <strong>Market Alert:</strong> BTC showing strength, up 2.4% in last hour
+            </div>
+            <div class="message">
+                <strong>AI Insight:</strong> Your trading performance improved 15% this week
+            </div>
+            <div class="message">
+                <strong>System:</strong> New feature update available - Strategy Backtesting
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mode switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const modePills = document.querySelectorAll('.mode-pill');
+            const modeContents = document.querySelectorAll('.mode-content');
+            
+            modePills.forEach(pill => {
+                pill.addEventListener('click', function() {
+                    const mode = this.getAttribute('data-mode');
+                    
+                    // Update active pill
+                    modePills.forEach(p => p.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    modeContents.forEach(content => content.classList.remove('active'));
+                    document.getElementById(`${mode}-mode`).classList.add('active');
+                });
+            });
+            
+            // Notification panel functionality
+            const notificationBtn = document.getElementById('notification-btn');
+            const notificationPanel = document.getElementById('notification-panel');
+            const closeNotifications = document.getElementById('close-notifications');
+            
+            notificationBtn.addEventListener('click', function() {
+                notificationPanel.classList.toggle('active');
+            });
+            
+            closeNotifications.addEventListener('click', function() {
+                notificationPanel.classList.remove('active');
+            });
+            
+            // Live coaching mode interactions
+            const takeProfitBtn = document.getElementById('take-profit-btn');
+            const trailingStopBtn = document.getElementById('trailing-stop-btn');
+            const explainAnalysisBtn = document.getElementById('explain-analysis-btn');
+            const setTakeProfitBtn = document.getElementById('set-take-profit-btn');
+            const adjustStopLossBtn = document.getElementById('adjust-stop-loss-btn');
+            const showAnalysisBtn = document.getElementById('show-analysis-btn');
+            const chatMessages = document.getElementById('chat-messages');
+            
+            // Function to add a message to the chat
+            function addMessage(text, isUser = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message';
+                if (isUser) {
+                    messageDiv.style.backgroundColor = 'rgba(44, 107, 237, 0.2)';
+                }
+                messageDiv.textContent = text;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Set up event listeners for buttons
+            takeProfitBtn.addEventListener('click', function() {
+                addMessage("You: Taken 50% profit at ₹1,85,000", true);
+                setTimeout(() => {
+                    addMessage("AI Coach: Good decision! I've updated your stop-loss to breakeven for the remaining position. Let's see if we can capture more upside.");
+                }, 1000);
+            });
+            
+            trailingStopBtn.addEventListener('click', function() {
+                addMessage("You: Set trailing stop at 2%", true);
+                setTimeout(() => {
+                    addMessage("AI Coach: Trailing stop activated. I'll adjust it automatically as price moves in your favor. This helps capture trends while protecting profits.");
+                }, 1000);
+            });
+            
+            explainAnalysisBtn.addEventListener('click', function() {
+                addMessage("You: Can you explain the analysis?", true);
+                setTimeout(() => {
+                    addMessage("AI Coach: Certainly! The resistance at ₹1,85,000 has been tested 3 times in the past month with 70% rejection rate. Current volume is 40% below average, suggesting weakening momentum. RSI divergence on the 15min chart indicates potential reversal.");
+                }, 1000);
+            });
+            
+            setTakeProfitBtn.addEventListener('click', function() {
+                addMessage("You: Set take profit at ₹1,90,000", true);
+                setTimeout(() => {
+                    addMessage("AI Coach: Take profit order set at ₹1,90,000. Based on historical data, this target has a 65% probability of being reached within 24 hours.");
+                }, 1000);
+            });
+            
+            adjustStopLossBtn.addEventListener('click', function() {
+                addMessage("You: Adjust stop loss to ₹1,82,000", true);
+                setTimeout(() => {
+                    addMessage("AI Coach: Stop loss adjusted to ₹1,82,000. This reduces your risk by 25% while still giving the trade room to develop.");
+                }, 1000);
+            });
+            
+            showAnalysisBtn.addEventListener('click', function() {
+                addMessage("You: Show detailed analysis", true);
+                setTimeout(() => {
+                    addMessage("AI Coach: Displaying detailed analysis on chart. The resistance zone is based on previous price reactions, order book data showing large sell orders, and Fibonacci retracement levels. Volume profile shows weak participation in the recent move higher.");
+                }, 1000);
+            });
+            
+            // Pre-trade analysis mode interactions
+            const connectBrokerBtn = document.getElementById('connect-broker-btn');
+            const executeTradeBtn = document.getElementById('execute-trade-btn');
+            const saveStrategyBtn = document.getElementById('save-strategy-btn');
+            
+            connectBrokerBtn.addEventListener('click', function() {
+                alert('Connecting to your broker...\n\nBroker connection established successfully!');
+            });
+            
+            executeTradeBtn.addEventListener('click', function() {
+                alert('Trade Execution Confirmation\n\nETH/USDT Long: 2.8 coins\nEntry: ₹1,80,000\nStop Loss: ₹1,77,000\nTarget: ₹1,90,000\n\nConfirm execution?');
+            });
+            
+            saveStrategyBtn.addEventListener('click', function() {
+                const strategyName = prompt('Enter a name for this strategy:', 'ETH Long Setup');
+                if (strategyName) {
+                    alert(`Strategy "${strategyName}" saved successfully!`);
+                }
+            });
+            
+            // Market scanning mode interactions
+            const refreshScanBtn = document.getElementById('refresh-scan-btn');
+            const adjustFiltersBtn = document.getElementById('adjust-filters-btn');
+            const setAlertsBtn = document.getElementById('set-alerts-btn');
+            
+            refreshScanBtn.addEventListener('click', function() {
+                alert('Market scan refreshed!\n\nNew opportunities detected and displayed.');
+            });
+            
+            adjustFiltersBtn.addEventListener('click', function() {
+                alert('Filter adjustment panel opened.\n\nAdjust your market scanning criteria for more targeted opportunities.');
+            });
+            
+            setAlertsBtn.addEventListener('click', function() {
+                alert('Alert creation panel opened.\n\nSet custom alerts for specific market conditions or trading opportunities.');
+            });
+            
+            // Post-trade review mode interactions
+            const viewAnalysisBtn = document.getElementById('view-analysis-btn');
+            const saveJournalBtn = document.getElementById('save-journal-btn');
+            const createPlanBtn = document.getElementById('create-plan-btn');
+            
+            viewAnalysisBtn.addEventListener('click', function() {
+                alert('Opening detailed trade analysis...\n\nShowing comprehensive breakdown of trade performance with visualizations.');
+            });
+            
+            saveJournalBtn.addEventListener('click', function() {
+                alert('Trade saved to your journal!\n\nThis trade has been archived with all performance metrics and AI insights.');
+            });
+            
+            createPlanBtn.addEventListener('click', function() {
+                alert('Creating improvement plan...\n\nBased on this trade analysis, your personalized improvement plan has been generated.');
+            });
+            
+            // Trade item click functionality
+            const tradeItems = document.querySelectorAll('.trade-item');
+            tradeItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const symbol = this.getAttribute('data-symbol');
+                    alert(`Opening detailed view for ${symbol}\n\nShowing trade details, performance metrics, and AI analysis.`);
+                });
+            });
+            
+            // Chart annotation click functionality
+            const chartAnnotations = document.querySelectorAll('.chart-annotation');
+            chartAnnotations.forEach(annotation => {
+                annotation.addEventListener('click', function() {
+                    const type = this.getAttribute('data-type');
+                    const price = this.getAttribute('data-price');
+                    alert(`${type.charAt(0).toUpperCase() + type.slice(1)} level at ₹${price}\n\nAI analysis of this price level and its significance.`);
+                });
+            });
+            
+            // Indicator click functionality
+            const indicators = document.querySelectorAll('.indicator');
+            indicators.forEach(indicator => {
+                indicator.addEventListener('click', function() {
+                    const indicatorType = this.getAttribute('data-indicator');
+                    alert(`Detailed ${indicatorType} analysis\n\nShowing historical data, trends, and impact on trading performance.`);
+                });
+            });
+            
+            // Analysis card click functionality
+            const analysisCards = document.querySelectorAll('.analysis-card');
+            analysisCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const analysisType = this.getAttribute('data-analysis');
+                    alert(`Expanded ${analysisType} view\n\nShowing detailed information and historical context.`);
+                });
+            });
+            
+            // Opportunity card click functionality
+            const opportunityCards = document.querySelectorAll('.opportunity-card');
+            opportunityCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const opportunity = this.getAttribute('data-opportunity');
+                    alert(`Opening ${opportunity} details\n\nShowing full analysis, setup criteria, and execution guidelines.`);
+                });
+            });
+            
+            // Review card click functionality
+            const reviewCards = document.querySelectorAll('.review-card');
+            reviewCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const reviewType = this.getAttribute('data-review');
+                    alert(`Expanded ${reviewType} analysis\n\nShowing detailed insights and recommendations.`);
+                });
+            });
+            
+            // Metric card click functionality
+            const metricCards = document.querySelectorAll('.metric-card');
+            metricCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const metric = this.getAttribute('data-metric');
+                    alert(`Detailed ${metric} analysis\n\nShowing historical trends and impact on trading performance.`);
+                });
+            });
+            
+            // Chart container click functionality
+            const chartContainer = document.getElementById('trading-chart');
+            chartContainer.addEventListener('click', function() {
+                alert('Opening full TradingView chart\n\nExpanded chart view with full technical analysis tools.');
+            });
+            
+            // Simulate periodic AI updates
+            setInterval(() => {
+                const messages = [
+                    "Update: Price is now testing the ₹1,85,000 resistance. Watch for volume spikes.",
+                    "Market Update: BTC is showing strength, which could help ETH break through resistance.",
+                    "Alert: 15-minute RSI is now showing bearish divergence. Caution advised.",
+                    "Update: Funding rates have turned slightly negative. Might create additional selling pressure.",
+                    "Observation: The sell wall at ₹1,85,200 has reduced by 30%. This increases breakout probability."
+                ];
+                
+                if (Math.random() > 0.7) {
+                    addMessage("AI Coach: " + messages[Math.floor(Math.random() * messages.length)]);
+                }
+            }, 15000);
+            
+            // Simulate live price updates
+            setInterval(() => {
+                const pnls = document.querySelectorAll('.trade-pnl');
+                pnls.forEach(pnl => {
+                    if (pnl.classList.contains('positive')) {
+                        const currentVal = parseInt(pnl.textContent.replace(/[^\d]/g, ''));
+                        const change = Math.floor(Math.random() * 200) - 100;
+                        const newVal = Math.max(100, currentVal + change);
+                        pnl.textContent = `+₹${newVal.toLocaleString()}`;
+                    }
+                });
+                
+                const progressBars = document.querySelectorAll('.progress-fill');
+                progressBars.forEach(bar => {
+                    const currentWidth = parseInt(bar.style.width);
+                    const change = Math.floor(Math.random() * 10) - 5;
+                    const newWidth = Math.max(5, Math.min(95, currentWidth + change));
+                    bar.style.width = `${newWidth}%`;
+                });
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
